@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% block title %}Supprimer {{ space.name }} - TrustBeacon{% endblock %}
+
+{% block content %}
+<section class="container" style="padding: 60px 0; max-width: 500px; text-align: center;">
+    <div class="card" style="border-color: rgba(239, 68, 68, 0.4); background: rgba(239, 68, 68, 0.02);">
+        <div style="background-color: rgba(239, 68, 68, 0.1); width: 64px; height: 64px; border-radius: var(--radius-full); display: flex; align-items: center; justify-content: center; margin: 0 auto 24px auto; color: var(--danger);">
+            <i data-lucide="alert-triangle" style="width: 32px; height: 32px;"></i>
+        </div>
+        
+        <h2 style="font-size: 1.75rem; margin-bottom: 12px; font-weight: 700;">Supprimer l'Espace ?</h2>
+        <p style="color: var(--text-secondary); margin-bottom: 30px; font-size: 0.95rem;">
+            Êtes-vous sûr de vouloir supprimer l'espace <strong>{{ space.name }}</strong> ? Cette action est irréversible et supprimera également tous les témoignages associés.
+        </p>
+
+        <form method="post">
+            {% csrf_token %}
+            <div style="display: flex; gap: 16px; justify-content: center;">
+                <button type="submit" class="btn btn-danger" style="flex: 1;">Oui, supprimer définitivement</button>
+                <a href="{% url 'dashboard' %}" class="btn btn-secondary" style="flex: 1;">Annuler</a>
+            </div>
+        </form>
+    </div>
+</section>
+{% endblock %}

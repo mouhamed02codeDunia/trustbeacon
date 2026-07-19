@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+{% block title %}Paiement Sécurisé - TrustBeacon Pro{% endblock %}
+
+{% block content %}
+<section class="container" style="padding: 60px 0;">
+    <div class="card" style="max-width: 800px; margin: 0 auto; padding: 40px; background: rgba(21, 28, 44, 0.7); backdrop-filter: blur(16px);">
+        
+        <div class="grid-2" style="align-items: start;">
+            <!-- Left Panel: Summary -->
+            <div>
+                <a href="{% url 'pricing' %}" style="display: inline-flex; align-items: center; gap: 6px; color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 30px;">
+                    <i data-lucide="arrow-left" style="width:16px; height:16px;"></i> Retour aux tarifs
+                </a>
+                <h2 style="font-size: 1.75rem; margin-bottom: 12px; font-weight: 700;">Abonnement Pro</h2>
+                <div style="display: flex; align-items: baseline; gap: 8px; margin-bottom: 24px;">
+                    <span style="font-size: 2.5rem; font-weight: 800;">{{ plan_price }} FCFA</span>
+                    <span style="color: var(--text-secondary);">/ mois</span>
+                </div>
+                
+                <hr style="border-color: var(--border-color); margin-bottom: 24px;">
+                
+                <ul style="list-style: none; padding: 0;">
+                    <li style="margin-bottom: 12px; color: var(--text-secondary); display: flex; align-items: center; gap: 10px; font-size: 0.95rem;">
+                        <i data-lucide="check" style="color: var(--success); width: 18px; height:18px;"></i> Espaces de collecte illimités
+                    </li>
+                    <li style="margin-bottom: 12px; color: var(--text-secondary); display: flex; align-items: center; gap: 10px; font-size: 0.95rem;">
+                        <i data-lucide="check" style="color: var(--success); width: 18px; height:18px;"></i> Personnalisation des widgets
+                    </li>
+                    <li style="margin-bottom: 12px; color: var(--text-secondary); display: flex; align-items: center; gap: 10px; font-size: 0.95rem;">
+                        <i data-lucide="check" style="color: var(--success); width: 18px; height:18px;"></i> Support client prioritaire
+                    </li>
+                </ul>
+            </div>
+            
+            <!-- Right Panel: Stripe Simulator Form -->
+            <div style="background-color: rgba(15, 23, 42, 0.4); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 24px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                    <span style="font-size: 0.9rem; font-weight: 600; text-transform: uppercase; color: var(--text-muted);">Mode Simulation</span>
+                    <span class="badge badge-success">Sécurisé</span>
+                </div>
+                
+                <form method="post">
+                    {% csrf_token %}
+                    
+                    <div class="form-group">
+                        <label class="form-label">Numéro de carte</label>
+                        <div style="position: relative;">
+                            <input type="text" class="form-control" placeholder="4242 4242 4242 4242" value="4242 4242 4242 4242" readonly style="padding-left: 40px; color: var(--text-secondary);">
+                            <i data-lucide="credit-card" style="position: absolute; left: 14px; top: 13px; width: 18px; height: 18px; color: var(--text-muted);"></i>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row-2">
+                        <div class="form-group">
+                            <label class="form-label">Expiration</label>
+                            <input type="text" class="form-control" placeholder="MM/AA" value="12/29" readonly style="color: var(--text-secondary);">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">CVC</label>
+                            <input type="text" class="form-control" placeholder="123" value="424" readonly style="color: var(--text-secondary);">
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Nom du titulaire</label>
+                        <input type="text" class="form-control" value="{{ user.username }}" readonly style="color: var(--text-secondary);">
+                    </div>
+                    
+                    <div style="margin-top: 30px;">
+                        <button type="submit" class="btn btn-primary" style="width: 100%; padding: 14px; gap: 10px;">
+                            <i data-lucide="shield-check"></i> Confirmer le paiement de {{ plan_price }} FCFA
+                        </button>
+                    </div>
+                </form>
+                
+                <p style="font-size: 0.75rem; color: var(--text-muted); text-align: center; margin-top: 16px;">
+                    En cliquant sur confirmer, vous validez le paiement d'essai (aucune vraie transaction financière n'est effectuée).
+                </p>
+            </div>
+        </div>
+        
+    </div>
+</section>
+{% endblock %}

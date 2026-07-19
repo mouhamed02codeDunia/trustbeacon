@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Badge de confiance - {{ space.name }}</title>
+
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800&display=swap">
+
+    <style>
+        :root {
+            --bg-surface: #151c2c;
+            --border-color: #232d45;
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --star-empty: #3a4358;
+            --warning: #f59e0b;
+            --radius-md: 12px;
+            --font-sans: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
+            --transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        body.theme-light {
+            --bg-surface: #ffffff;
+            --border-color: #e2e8f0;
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --star-empty: #e2e8f0;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html, body {
+            background-color: transparent;
+        }
+
+        body {
+            font-family: var(--font-sans);
+            padding: 8px;
+            display: flex;
+        }
+
+        .badge-card {
+            display: inline-flex;
+            align-items: center;
+            gap: 14px;
+            background-color: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 14px 20px;
+            text-decoration: none;
+            color: var(--text-primary);
+            max-width: 100%;
+            transition: var(--transition);
+        }
+
+        .badge-card:hover {
+            border-color: rgba(245, 158, 11, 0.4);
+        }
+
+        .badge-stars {
+            position: relative;
+            display: inline-flex;
+            gap: 2px;
+            flex-shrink: 0;
+        }
+
+        .badge-stars svg {
+            width: 20px;
+            height: 20px;
+            display: block;
+        }
+
+        .stars-row {
+            display: flex;
+            gap: 2px;
+        }
+
+        .stars-row-empty {
+            color: var(--star-empty);
+        }
+
+        .stars-row-filled {
+            position: absolute;
+            top: 0;
+            left: 0;
+            color: var(--warning);
+            overflow: hidden;
+            white-space: nowrap;
+        }
+
+        .badge-text {
+            line-height: 1.3;
+        }
+
+        .badge-rating {
+            font-weight: 800;
+            font-size: 1.15rem;
+        }
+
+        .badge-count {
+            font-size: 0.78rem;
+            color: var(--text-secondary);
+        }
+    </style>
+</head>
+<body class="theme-dark" id="badge-body">
+
+    <a href="{{ profile_link }}" target="_blank" rel="noopener" class="badge-card">
+        <span class="badge-stars">
+            <span class="stars-row stars-row-empty">
+                {% for i in "12345" %}<svg viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>{% endfor %}
+            </span>
+            <span class="stars-row stars-row-filled" style="width: {{ stars_percent }}%;">
+                {% for i in "12345" %}<svg viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>{% endfor %}
+            </span>
+        </span>
+
+        <span class="badge-text">
+            {% if testimonial_count > 0 %}
+                <div class="badge-rating">{{ avg_rating_display }}/5</div>
+                <div class="badge-count">basé sur {{ testimonial_count }} avis{{ testimonial_count|pluralize }}</div>
+            {% else %}
+                <div class="badge-rating">Nouveau</div>
+                <div class="badge-count">Soyez le premier à laisser un avis</div>
+            {% endif %}
+        </span>
+    </a>
+
+    <script>
+        const urlParams = new URLSearchParams(window.location.search);
+        if (urlParams.get('theme') === 'light') {
+            document.getElementById('badge-body').className = 'theme-light';
+        }
+    </script>
+</body>
+</html>

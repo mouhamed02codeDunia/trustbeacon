@@ -1,0 +1,112 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}TrustBeacon - Témoignages Clients pour booster vos conversions{% endblock %}</title>
+    <meta name="description" content="Collectez des avis clients et affichez-les sur votre site web pour augmenter vos ventes.">
+    
+    <!-- CSS theme -->
+    <link rel="stylesheet" href="{% static 'css/theme.css' %}">
+    
+    <!-- Lucide Icons for premium look -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+
+    <!-- Header Navigation -->
+    <header class="navbar">
+        <div class="container" style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
+            <a href="{% url 'landing_page' %}" class="logo">
+                <div class="logo-icon">T</div>
+                TrustBeacon
+            </a>
+
+            <button type="button" class="nav-toggle" id="nav-toggle" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="nav-links">
+                <i data-lucide="menu" id="nav-toggle-icon"></i>
+            </button>
+
+            <nav class="nav-links" id="nav-links">
+                <a href="{% url 'pricing' %}" class="nav-link">Tarifs</a>
+                {% if user.is_authenticated %}
+                    <a href="{% url 'dashboard' %}" class="nav-link">Dashboard</a>
+                    {% if user.profile.subscription_status == 'pro' %}
+                        <span class="badge badge-primary">PRO</span>
+                    {% else %}
+                        <span class="badge badge-success">GRATUIT</span>
+                    {% endif %}
+                    <a href="{% url 'logout' %}" class="btn btn-secondary btn-sm" style="margin-left: 10px;">Déconnexion</a>
+                {% else %}
+                    <a href="{% url 'login' %}" class="nav-link">Connexion</a>
+                    <a href="{% url 'signup' %}" class="btn btn-primary btn-sm">Essai gratuit</a>
+                {% endif %}
+            </nav>
+        </div>
+    </header>
+
+    <!-- Messages / Alerts -->
+    {% if messages %}
+    <div class="container" style="margin-top: 20px;">
+        {% for message in messages %}
+            <div class="card" style="padding: 12px 20px; margin-bottom: 12px; border-left: 4px solid {% if message.tags == 'success' %}var(--success){% elif message.tags == 'error' %}var(--danger){% else %}var(--primary){% endif %}; background-color: var(--bg-surface);">
+                <div style="display: flex; align-items: center; gap: 10px;">
+                    {% if message.tags == 'success' %}
+                        <i data-lucide="check-circle" style="color: var(--success);"></i>
+                    {% elif message.tags == 'error' %}
+                        <i data-lucide="alert-triangle" style="color: var(--danger);"></i>
+                    {% else %}
+                        <i data-lucide="info" style="color: var(--primary);"></i>
+                    {% endif %}
+                    <span>{{ message }}</span>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Main Content -->
+    <main style="min-height: 70vh;">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2026 TrustBeacon SaaS. Tous droits réservés. Développé pour la vente immédiate.</p>
+        </div>
+    </footer>
+
+    <!-- Initialize Lucide icons -->
+    <script>
+        lucide.createIcons();
+
+        // Mobile navigation toggle
+        (function () {
+            var toggleBtn = document.getElementById('nav-toggle');
+            var navLinks = document.getElementById('nav-links');
+            var toggleIcon = document.getElementById('nav-toggle-icon');
+
+            if (!toggleBtn || !navLinks) return;
+
+            toggleBtn.addEventListener('click', function () {
+                var isOpen = navLinks.classList.toggle('open');
+                toggleBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+                toggleIcon.setAttribute('data-lucide', isOpen ? 'x' : 'menu');
+                lucide.createIcons();
+            });
+
+            // Close the mobile menu automatically when resizing back to desktop
+            window.addEventListener('resize', function () {
+                if (window.innerWidth > 768 && navLinks.classList.contains('open')) {
+                    navLinks.classList.remove('open');
+                    toggleBtn.setAttribute('aria-expanded', 'false');
+                    toggleIcon.setAttribute('data-lucide', 'menu');
+                    lucide.createIcons();
+                }
+            });
+        })();
+    </script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

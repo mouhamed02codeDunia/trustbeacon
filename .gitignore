@@ -1,0 +1,24 @@
+# Environnement virtuel
+.env/
+venv/
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Base de données locale
+db.sqlite3
+
+# Fichiers générés
+staticfiles/
+
+# Médias uploadés par les utilisateurs
+media/
+
+# Éditeurs
+.vscode/
+.idea/
+
+# Logs
+*.log

@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% block title %}Créer un compte - TrustBeacon{% endblock %}
+
+{% block content %}
+<section class="container" style="padding: 60px 0; display: flex; justify-content: center; align-items: center;">
+    <div class="card" style="width: 100%; max-width: 450px; background: rgba(21, 28, 44, 0.7); backdrop-filter: blur(12px);">
+        <div style="text-align: center; margin-bottom: 30px;">
+            <h2 style="font-size: 2rem; font-weight: 700; margin-bottom: 8px;">Commencer l'essai</h2>
+            <p style="color: var(--text-secondary); font-size: 0.95rem;">Créez votre compte en 10 secondes et commencez à collecter.</p>
+        </div>
+
+        <form method="post">
+            {% csrf_token %}
+            
+            {% if form.errors and not form.non_field_errors %}
+                <div class="card" style="padding: 12px; margin-bottom: 20px; border: 1px solid var(--danger); background-color: rgba(239, 68, 68, 0.1); color: var(--danger); font-size: 0.85rem;">
+                    Veuillez corriger les erreurs ci-dessous.
+                </div>
+            {% endif %}
+
+            {% if form.non_field_errors %}
+                <div class="card" style="padding: 12px; margin-bottom: 20px; border: 1px solid var(--danger); background-color: rgba(239, 68, 68, 0.1); color: var(--danger); font-size: 0.9rem;">
+                    {% for error in form.non_field_errors %}
+                        <p>{{ error }}</p>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            {% for field in form %}
+                <div class="form-group">
+                    <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                    {% if field.help_text %}
+                        <small class="form-help">{{ field.help_text }}</small>
+                    {% endif %}
+                    {% if field.errors %}
+                        <p style="color: var(--danger); font-size: 0.8rem; margin-top: 4px;">{{ field.errors.0 }}</p>
+                    {% endif %}
+                </div>
+            {% endfor %}
+
+            <div style="margin-top: 30px;">
+                <button type="submit" class="btn btn-primary" style="width: 100%; padding: 12px;">Créer mon compte</button>
+            </div>
+        </form>
+
+        <div style="text-align: center; margin-top: 24px; font-size: 0.9rem; color: var(--text-secondary);">
+            Déjà inscrit ? <a href="{% url 'login' %}" style="color: var(--primary); font-weight: 600; text-decoration: underline;">Se connecter</a>
+        </div>
+    </div>
+</section>
+{% endblock %}

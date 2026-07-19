@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Donner mon avis pour {{ space.name }} - TrustBeacon</title>
+    
+    <!-- CSS global loaded from cdn or local file if we link base paths -->
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap">
+    
+    <!-- Let's copy style definitions inline so the public form works flawlessly even outside static mapping -->
+    <style>
+        :root {
+            --bg-base: #0b0f19;
+            --bg-surface: #151c2c;
+            --border-color: #232d45;
+            --primary: {{ space.accent_color|default:"#6366f1" }};
+            --primary-glow: rgba(99, 102, 241, 0.15);
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+            --warning: #f59e0b;
+            --success: #10b981;
+            --radius-md: 12px;
+            --radius-lg: 16px;
+            --radius-full: 9999px;
+            --font-sans: 'Outfit', -apple-system, sans-serif;
+            --transition: all 0.2s ease;
+        }
+        
+        body {
+            background-color: var(--bg-base);
+            color: var(--text-primary);
+            font-family: var(--font-sans);
+            padding: 40px 20px;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0;
+        }
+
+        .submission-card {
+            width: 100%;
+            max-width: 600px;
+            background: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: 40px;
+            box-shadow: 0 10px 30px -3px rgba(0, 0, 0, 0.5);
+            position: relative;
+        }
+        
+        .submission-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .submission-logo {
+            width: 72px;
+            height: 72px;
+            border-radius: var(--radius-md);
+            object-fit: cover;
+            margin-bottom: 16px;
+            border: 1px solid var(--border-color);
+        }
+        
+        .logo-placeholder {
+            width: 72px;
+            height: 72px;
+            border-radius: var(--radius-md);
+            background: var(--primary);
+            opacity: 0.8;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.8rem;
+            margin: 0 auto 16px auto;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 12px 16px;
+            background-color: rgba(15, 23, 42, 0.6);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            color: var(--text-primary);
+            font-family: var(--font-sans);
+            font-size: 0.95rem;
+            transition: var(--transition);
+        }
+        
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15);
+        }
+        
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            font-family: var(--font-sans);
+            font-size: 0.95rem;
+            font-weight: 600;
+            padding: 12px 24px;
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            transition: var(--transition);
+            border: none;
+            width: 100%;
+        }
+        
+        .btn-primary {
+            background-color: var(--primary);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            opacity: 0.9;
+            transform: translateY(-1px);
+        }
+
+        /* Interactive Star Rating */
+        .stars-container {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin: 15px 0 25px 0;
+            flex-direction: row-reverse; /* Allows hover selection to light up previous stars via ~ selector */
+        }
+        
+        .stars-container input {
+            display: none;
+        }
+        
+        .stars-container label {
+            font-size: 2.5rem;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        
+        .stars-container label:hover,
+        .stars-container label:hover ~ label,
+        .stars-container input:checked ~ label {
+            color: var(--warning);
+        }
+        
+        .success-box {
+            text-align: center;
+            padding: 20px 0;
+        }
+        
+        .success-icon {
+            width: 64px;
+            height: 64px;
+            background-color: rgba(16, 185, 129, 0.1);
+            color: var(--success);
+            border-radius: var(--radius-full);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px auto;
+            font-size: 2rem;
+            font-weight: bold;
+        }
+
+        .form-row-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        /* --- Responsive adjustments --- */
+        @media (max-width: 600px) {
+            body {
+                padding: 20px 12px;
+            }
+            .submission-card {
+                padding: 24px 20px;
+            }
+            .form-row-2 {
+                grid-template-columns: 1fr;
+                gap: 0;
+            }
+            .stars-container {
+                gap: 6px;
+            }
+            .stars-container label svg,
+            .stars-container label i {
+                width: 26px !important;
+                height: 26px !important;
+            }
+        }
+    </style>
+    
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+
+    <div class="submission-card">
+        
+        {% if success %}
+            <div class="success-box">
+                <div class="success-icon">✓</div>
+                <h2 style="font-size: 1.75rem; margin-bottom: 8px;">Avis envoyé avec succès !</h2>
+                <p style="color: var(--text-secondary); margin-bottom: 30px;">Merci beaucoup d'avoir pris le temps de partager votre avis pour <strong>{{ space.name }}</strong>.</p>
+                <p style="color: var(--text-muted); font-size: 0.85rem;">Vous pouvez fermer cet onglet en toute sécurité.</p>
+            </div>
+        {% else %}
+            <div class="submission-header">
+                {% if space.logo %}
+                    <img src="{{ space.logo.url }}" alt="{{ space.name }}" class="submission-logo">
+                {% else %}
+                    <div class="logo-placeholder">{{ space.name|slice:":1"|upper }}</div>
+                {% endif %}
+                
+                <h2 style="font-size: 1.75rem; margin-bottom: 8px;">{{ space.title }}</h2>
+                <p style="color: var(--text-secondary); font-size: 0.95rem;">{{ space.custom_message }}</p>
+            </div>
+            
+            <form method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+                
+                <!-- Interactive Rating stars -->
+                <div class="form-group" style="text-align: center;">
+                    <label class="form-label" style="font-size: 1rem;">Votre note globale</label>
+                    
+                    <div class="stars-container">
+                        <input type="radio" id="star5" name="rating" value="5" checked>
+                        <label for="star5" title="5 étoiles"><i data-lucide="star" style="fill: currentColor; width: 32px; height: 32px;"></i></label>
+                        
+                        <input type="radio" id="star4" name="rating" value="4">
+                        <label for="star4" title="4 étoiles"><i data-lucide="star" style="fill: currentColor; width: 32px; height: 32px;"></i></label>
+                        
+                        <input type="radio" id="star3" name="rating" value="3">
+                        <label for="star3" title="3 étoiles"><i data-lucide="star" style="fill: currentColor; width: 32px; height: 32px;"></i></label>
+                        
+                        <input type="radio" id="star2" name="rating" value="2">
+                        <label for="star2" title="2 étoiles"><i data-lucide="star" style="fill: currentColor; width: 32px; height: 32px;"></i></label>
+                        
+                        <input type="radio" id="star1" name="rating" value="1">
+                        <label for="star1" title="1 étoile"><i data-lucide="star" style="fill: currentColor; width: 32px; height: 32px;"></i></label>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="id_content">Votre témoignage</label>
+                    <textarea name="content" id="id_content" class="form-control" rows="4" placeholder="Qu'avez-vous le plus apprécié ? Comment a été votre expérience ?" required></textarea>
+                    {% if form.content.errors %}
+                        <p style="color: var(--warning); font-size: 0.8rem; margin-top: 4px;">{{ form.content.errors.0 }}</p>
+                    {% endif %}
+                </div>
+
+                <div class="form-row-2">
+                    <div class="form-group">
+                        <label class="form-label" for="id_client_name">Votre nom complet</label>
+                        <input type="text" name="client_name" id="id_client_name" class="form-control" placeholder="Jean Dupont" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="id_client_email">Votre adresse e-mail</label>
+                        <input type="email" name="client_email" id="id_client_email" class="form-control" placeholder="jean.dupont@email.com" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="id_client_title_role">Votre poste / Entreprise (Optionnel)</label>
+                    <input type="text" name="client_title_role" id="id_client_title_role" class="form-control" placeholder="Co-fondateur chez AcmeCorp">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="id_social_link">Lien social (Optionnel)</label>
+                    <input type="url" name="social_link" id="id_social_link" class="form-control" placeholder="https://linkedin.com/in/jeandupont">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="id_client_avatar">Photo de profil (Optionnel)</label>
+                    <input type="file" name="client_avatar" id="id_client_avatar" class="form-control" accept="image/*" style="border: 1px dashed var(--border-color); padding: 10px; background-color: transparent;">
+                    <small style="color: var(--text-muted); font-size: 0.75rem; display: block; margin-top: 4px;">Ajoutez votre photo pour rendre l'avis plus humain.</small>
+                </div>
+
+                <div style="margin-top: 30px;">
+                    <button type="submit" class="btn btn-primary">Envoyer mon témoignage</button>
+                </div>
+            </form>
+        {% endif %}
+
+    </div>
+
+    <script>
+        lucide.createIcons();
+    </script>
+</body>
+</html>

@@ -1,0 +1,489 @@
+{% extends 'base.html' %}
+{% block title %}Gestion {{ space.name }} - TrustBeacon{% endblock %}
+
+{% block content %}
+<div class="container" style="padding: 40px 0;">
+    
+    <!-- Navigation Back Link -->
+    <a href="{% url 'dashboard' %}" style="display: inline-flex; align-items: center; gap: 6px; color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 24px;">
+        <i data-lucide="arrow-left" style="width:16px; height:16px;"></i> Retour au dashboard
+    </a>
+
+    <!-- Header Card -->
+    <div class="card" style="margin-bottom: 40px; position: relative; overflow: hidden;">
+        <div style="display: flex; gap: 20px; align-items: center; flex-wrap: wrap;">
+            {% if space.logo %}
+                <img src="{{ space.logo.url }}" alt="{{ space.name }}" style="width: 64px; height: 64px; border-radius: var(--radius-md); object-fit: cover; border: 1px solid var(--border-color);">
+            {% else %}
+                <div style="width: 64px; height: 64px; border-radius: var(--radius-md); background: var(--primary-glow); color: var(--primary); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 1.5rem; border: 1px solid rgba(99, 102, 241, 0.2);">
+                    {{ space.name|slice:":1"|upper }}
+                </div>
+            {% endif %}
+            
+            <div>
+                <h1 style="font-size: 2rem; font-weight: 700; margin-bottom: 4px;">{{ space.name }}</h1>
+                <p style="color: var(--text-secondary);">Créé le {{ space.created_at|date:"d F Y" }}</p>
+            </div>
+        </div>
+        
+        <div style="position: absolute; bottom: 0; left: 0; right: 0; height: 4px; background-color: {{ space.accent_color }};"></div>
+    </div>
+
+    <!-- QR Code Card -->
+    <div class="card" style="margin-bottom: 40px;">
+        <div style="display: flex; gap: 30px; align-items: center; flex-wrap: wrap;">
+            <div style="flex-shrink: 0; background: #ffffff; padding: 12px; border-radius: var(--radius-md); border: 1px solid var(--border-color); line-height: 0;">
+                <img src="{% url 'qr_code_image' space.slug %}" alt="QR Code - {{ space.name }}" style="width: 140px; height: 140px; display: block;">
+            </div>
+            <div style="flex: 1; min-width: 240px;">
+                <h3 style="font-size: 1.25rem; margin-bottom: 8px; font-weight: 600; display: flex; align-items: center; gap: 8px;">
+                    <i data-lucide="qr-code" style="color: var(--primary);"></i> QR Code de votre Espace
+                </h3>
+                <p style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 16px;">
+                    Vos clients scannent, notent et laissent un avis en quelques secondes. Imprimez-le sur votre comptoir, une facture, une carte de visite ou un emballage.
+                </p>
+                <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                    <a href="{% url 'qr_code_image' space.slug %}?download=1" class="btn btn-primary" style="gap: 6px;">
+                        <i data-lucide="download" style="width:16px; height:16px;"></i> QR Code (PNG)
+                    </a>
+                    <a href="{% url 'qr_code_poster' space.slug %}?download=1" class="btn btn-secondary" style="gap: 6px;">
+                        <i data-lucide="printer" style="width:16px; height:16px;"></i> Affiche à imprimer
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Badge de confiance Card -->
+    <div class="card" style="margin-bottom: 40px;">
+        <div style="display: flex; gap: 30px; align-items: center; flex-wrap: wrap;">
+            <div style="flex-shrink: 0;">
+                <iframe src="{% url 'badge_embed' space.slug %}" width="320" height="90" frameborder="0" style="border:none; display:block;" title="Aperçu du badge de confiance"></iframe>
+            </div>
+            <div style="flex: 1; min-width: 260px;">
+                <h3 style="font-size: 1.25rem; margin-bottom: 8px; font-weight: 600; display: flex; align-items: center; gap: 8px;">
+                    <i data-lucide="badge-check" style="color: var(--primary);"></i> Badge de confiance
+                </h3>
+                <p style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 16px;">
+                    {% if testimonial_count > 0 %}
+                        Note actuelle : <strong style="color: var(--text-primary);">{{ avg_rating_display }}/5</strong> basé sur <strong style="color: var(--text-primary);">{{ testimonial_count }}</strong> avis. Affichez ce badge sur votre site, vos e-mails ou vos réseaux sociaux — il se met à jour automatiquement.
+                    {% else %}
+                        Votre badge apparaîtra dès que vous aurez reçu votre premier avis approuvé. Il se met à jour automatiquement, sans rien faire de votre côté.
+                    {% endif %}
+                </p>
+                <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 14px;">
+                    <a href="{% url 'badge_image' space.slug %}?download=1" class="btn btn-primary" style="gap: 6px;">
+                        <i data-lucide="download" style="width:16px; height:16px;"></i> Badge (PNG)
+                    </a>
+                    <button onclick="copyText('badge-embed-code-content', 'badge-embed-btn')" id="badge-embed-btn" class="btn btn-secondary" style="gap: 6px;">
+                        <i data-lucide="copy" style="width:16px; height:16px;"></i> Copier le code iframe
+                    </button>
+                </div>
+                <div class="embed-code-box" id="badge-embed-code-content" style="font-size: 0.78rem;">{{ badge_iframe_code }}</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Integrations & Links Grid -->
+    <div class="grid-2" style="margin-bottom: 40px;">
+        
+        <!-- Public Share Link Card -->
+        <div class="card">
+            <h3 style="font-size: 1.25rem; margin-bottom: 12px; font-weight: 600; display: flex; align-items: center; gap: 8px;">
+                <i data-lucide="link" style="color: var(--primary);"></i> Lien de collecte public
+            </h3>
+            <p style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 16px;">
+                Partagez ce lien avec vos clients par e-mail, sur vos réseaux sociaux ou dans vos messages pour collecter des avis.
+            </p>
+            
+            <div style="display: flex; gap: 10px; align-items: center;">
+                <input type="text" id="share-link-input" class="form-control" value="{{ collection_url }}" readonly style="font-size: 0.85rem; background-color: #0d1117;">
+                <button onclick="copyToClipboard('share-link-input', 'share-btn')" id="share-btn" class="btn btn-primary" style="white-space: nowrap; gap: 6px;">
+                    <i data-lucide="copy" style="width:16px; height:16px;"></i> Copier
+                </button>
+            </div>
+            <div style="margin-top: 10px;">
+                <a href="{{ collection_url }}" target="_blank" class="nav-link" style="font-size: 0.85rem; color: var(--primary); text-decoration: underline; display: inline-flex; align-items: center; gap: 4px;">
+                    Ouvrir la page de collecte <i data-lucide="external-link" style="width: 12px; height: 12px;"></i>
+                </a>
+            </div>
+        </div>
+
+        <!-- Widget Embed Code Card -->
+        <div class="card">
+            <h3 style="font-size: 1.25rem; margin-bottom: 12px; font-weight: 600; display: flex; align-items: center; gap: 8px;">
+                <i data-lucide="code-2" style="color: var(--primary);"></i> Code d'intégration Widget
+            </h3>
+            <p style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 16px;">
+                Copiez ce code HTML iframe et insérez-le sur n'importe quelle page web pour afficher les avis approuvés.
+            </p>
+            
+            <div class="embed-code-box" id="embed-code-content">{{ iframe_code }}</div>
+            
+            <button onclick="copyText('embed-code-content', 'embed-btn')" id="embed-btn" class="btn btn-secondary btn-sm" style="width: 100%; gap: 6px;">
+                <i data-lucide="copy" style="width:14px; height:14px;"></i> Copier le code iframe
+            </button>
+        </div>
+
+    </div>
+
+    <!-- Testimonials List Section -->
+    <h2 style="font-size: 1.5rem; margin-bottom: 24px; font-weight: 600; display: flex; align-items: center; gap: 8px;">
+        <i data-lucide="message-square" style="color: var(--primary);"></i> Témoignages reçus ({{ testimonials.count }})
+    </h2>
+
+    {% if testimonials %}
+        <div style="display: flex; flex-direction: column; gap: 20px;">
+            {% for testimonial in testimonials %}
+                <div class="card" style="border-left: 4px solid {% if testimonial.is_approved %}var(--success){% else %}var(--text-muted){% endif %}; background-color: var(--bg-surface); padding: 24px;">
+                    <div style="display: flex; justify-content: space-between; align-items: start; flex-wrap: wrap; gap: 15px;">
+                        
+                        <!-- Client Header -->
+                        <div style="display: flex; gap: 16px; align-items: center;">
+                            {% if testimonial.client_avatar %}
+                                <img src="{{ testimonial.client_avatar.url }}" alt="{{ testimonial.client_name }}" style="width: 48px; height: 48px; border-radius: var(--radius-full); object-fit: cover;">
+                            {% else %}
+                                <div style="width: 48px; height: 48px; border-radius: var(--radius-full); background: var(--bg-base); color: var(--text-secondary); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 1rem; border: 1px solid var(--border-color);">
+                                    {{ testimonial.client_name|slice:":2"|upper }}
+                                </div>
+                            {% endif %}
+                            
+                            <div>
+                                <div style="display: flex; align-items: center; gap: 8px;">
+                                    <h4 style="font-size: 1.1rem; font-weight: 600;">{{ testimonial.client_name }}</h4>
+                                    <span style="font-size: 0.85rem; color: var(--text-muted);">({{ testimonial.client_email }})</span>
+                                </div>
+                                {% if testimonial.client_title_role %}
+                                    <p style="color: var(--text-secondary); font-size: 0.85rem;">{{ testimonial.client_title_role }}</p>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <!-- Rating Stars & Date -->
+                        <div style="text-align: right;">
+                            <div class="stars" style="margin-bottom: 4px;">
+                                {% for i in "12345" %}
+                                    {% if forloop.counter <= testimonial.rating %}
+                                        <i data-lucide="star" class="star-filled" style="width:16px; height:16px;"></i>
+                                    {% else %}
+                                        <i data-lucide="star" class="star-empty" style="width:16px; height:16px;"></i>
+                                    {% endif %}
+                                {% endfor %}
+                            </div>
+                            <span style="font-size: 0.8rem; color: var(--text-muted);">Reçu le {{ testimonial.created_at|date:"d M Y, H:i" }}</span>
+                        </div>
+
+                    </div>
+
+                    <!-- Content review -->
+                    <div style="margin: 20px 0; padding: 12px 16px; background-color: rgba(11, 15, 25, 0.4); border-radius: var(--radius-md); font-style: italic; color: var(--text-secondary); font-size: 0.95rem;">
+                        "{{ testimonial.content }}"
+                    </div>
+
+                    <!-- Social Link if available -->
+                    {% if testimonial.social_link %}
+                        <div style="margin-bottom: 20px; font-size: 0.85rem;">
+                            <a href="{{ testimonial.social_link }}" target="_blank" style="color: var(--primary); text-decoration: underline; display: inline-flex; align-items: center; gap: 4px;">
+                                <i data-lucide="linkedin" style="width:14px; height:14px;"></i> Profil professionnel / social
+                            </a>
+                        </div>
+                    {% endif %}
+
+                    <!-- Moderation controls -->
+                    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px;">
+                        <div>
+                            {% if testimonial.is_approved %}
+                                <span class="badge badge-success" style="gap: 6px;">
+                                    <i data-lucide="eye" style="width: 14px; height: 14px;"></i> Visible sur le widget
+                                </span>
+                            {% else %}
+                                <span class="badge badge-warning" style="gap: 6px;">
+                                    <i data-lucide="eye-off" style="width: 14px; height: 14px;"></i> Masqué (en attente)
+                                </span>
+                            {% endif %}
+                        </div>
+
+                        <div style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap;">
+                            <!-- Export Visual Button -->
+                            <button type="button" onclick="openExportModal('{{ testimonial.client_name|escapejs }}', '{{ testimonial.client_title_role|escapejs }}', '{{ testimonial.rating }}', '{{ testimonial.content|escapejs }}', '{% if testimonial.client_avatar %}{{ testimonial.client_avatar.url }}{% endif %}')" class="btn btn-secondary btn-sm" style="gap: 6px;">
+                                <i data-lucide="share-2" style="width:14px; height:14px;"></i> Exporter Visuel
+                            </button>
+
+                            <!-- Toggle Button Form -->
+                            <form action="{% url 'toggle_approval' testimonial.id %}" method="post" style="display: inline;">
+                                {% csrf_token %}
+                                {% if testimonial.is_approved %}
+                                    <button type="submit" class="btn btn-secondary btn-sm" style="gap: 6px;">
+                                        <i data-lucide="eye-off" style="width:14px; height:14px;"></i> Masquer
+                                    </button>
+                                {% else %}
+                                    <button type="submit" class="btn btn-primary btn-sm" style="background-color: var(--success); gap: 6px;">
+                                        <i data-lucide="eye" style="width:14px; height:14px;"></i> Approuver
+                                    </button>
+                                {% endif %}
+                            </form>
+
+                            <!-- Delete Button Form -->
+                            <form action="{% url 'delete_testimonial' testimonial.id %}" method="post" onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer ce témoignage ?');" style="display: inline;">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-secondary btn-sm" style="color: var(--danger); border-color: rgba(239, 68, 68, 0.2); gap: 6px;">
+                                    <i data-lucide="trash-2" style="width:14px; height:14px;"></i> Supprimer
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="card" style="text-align: center; padding: 50px 20px;">
+            <div style="background-color: var(--primary-glow); width: 56px; height: 56px; border-radius: var(--radius-full); display: flex; align-items: center; justify-content: center; margin: 0 auto 20px auto; color: var(--primary);">
+                <i data-lucide="messages-square" style="width: 28px; height: 28px;"></i>
+            </div>
+            <h3 style="font-size: 1.35rem; margin-bottom: 8px;">Aucun avis reçu</h3>
+            <p style="color: var(--text-secondary); max-width: 400px; margin: 0 auto;">
+                Partagez votre lien de collecte ci-dessus avec vos clients pour collecter vos premiers témoignages !
+            </p>
+        </div>
+    {% endif %}
+
+</div>
+
+<!-- Export Visuel Modal Overlay -->
+<div id="export-modal" style="display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(11, 15, 25, 0.85); backdrop-filter: blur(8px); z-index: 1000; align-items: center; justify-content: center; padding: 20px;">
+    <div class="card grid-2" style="width: 100%; max-width: 800px; align-items: center; background: var(--bg-surface); padding: 30px; position: relative; max-height: 90vh; overflow-y: auto;">
+        <!-- Close button -->
+        <button type="button" onclick="closeExportModal()" style="position: absolute; top: 15px; right: 15px; background: transparent; border: none; color: var(--text-muted); cursor: pointer; transition: var(--transition);"><i data-lucide="x" style="width: 24px; height: 24px;"></i></button>
+        
+        <!-- Left side: Options -->
+        <div>
+            <h3 style="font-size: 1.5rem; margin-bottom: 20px; font-weight: 700;">Exporter l'avis</h3>
+            <p style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 24px;">Personnalisez l'arrière-plan de votre visuel avant de le télécharger pour vos réseaux sociaux.</p>
+            
+            <div class="form-group">
+                <label class="form-label">Arrière-plan du visuel</label>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                    <button type="button" onclick="changeBackground(this, 'grad-indigo')" class="btn btn-secondary btn-sm bg-option" style="background: linear-gradient(135deg, #1e1b4b, #312e81); border: 2px solid var(--primary); color: white;">Indigo Magic</button>
+                    <button type="button" onclick="changeBackground(this, 'grad-green')" class="btn btn-secondary btn-sm bg-option" style="background: linear-gradient(135deg, #064e3b, #022c22); border: 2px solid transparent; color: white;">Forest Green</button>
+                    <button type="button" onclick="changeBackground(this, 'solid-dark')" class="btn btn-secondary btn-sm bg-option" style="background: #0f172a; border: 2px solid transparent; color: white;">Midnight Dark</button>
+                    <button type="button" onclick="changeBackground(this, 'solid-light')" class="btn btn-secondary btn-sm bg-option" style="background: #f8fafc; border: 2px solid transparent; color: #0f172a;">Clean White</button>
+                </div>
+            </div>
+            
+            <div style="margin-top: 40px; display: flex; flex-direction: column; gap: 12px;">
+                <button type="button" onclick="downloadPNG()" class="btn btn-primary" style="width: 100%; padding: 12px; gap: 8px;">
+                    <i data-lucide="download"></i> Télécharger PNG (1080x1080)
+                </button>
+                <button type="button" onclick="closeExportModal()" class="btn btn-secondary" style="width: 100%;">Fermer</button>
+            </div>
+        </div>
+        
+        <!-- Right side: Social Square Card Preview -->
+        <div style="display: flex; justify-content: center; align-items: center; width: 100%; max-width: 100%; overflow-x: auto; padding: 4px;">
+            <div id="social-preview-card" style="width: 340px; min-width: 340px; height: 340px; background: linear-gradient(135deg, #1e1b4b, #312e81); display: flex; flex-direction: column; justify-content: space-between; padding: 28px; box-sizing: border-box; border-radius: 12px; position: relative; overflow: hidden; color: #ffffff; font-family: 'Outfit', sans-serif; box-shadow: 0 10px 25px rgba(0,0,0,0.5);">
+                <!-- Giant Quote Icon -->
+                <div style="font-size: 80px; font-family: Georgia, serif; line-height: 0.1; color: rgba(255, 255, 255, 0.12); position: absolute; top: 35px; left: 20px; font-weight: bold; pointer-events: none; user-select: none;">“</div>
+                
+                <!-- Stars -->
+                <div id="preview-stars" style="display: flex; gap: 4px; color: #f59e0b; z-index: 2; margin-top: 8px;">
+                    <!-- populated dynamically -->
+                </div>
+                
+                <!-- Testimonial Content -->
+                <div id="preview-content" style="font-size: 0.95rem; font-style: italic; font-weight: 500; line-height: 1.5; z-index: 2; margin-top: 12px; margin-bottom: 16px; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 6; -webkit-box-orient: vertical; color: rgba(255, 255, 255, 0.95);">
+                    <!-- populated dynamically -->
+                </div>
+                
+                <!-- User Details -->
+                <div id="preview-border-div" style="display: flex; align-items: center; gap: 10px; z-index: 2; margin-top: auto; border-top: 1px solid rgba(255, 255, 255, 0.1); padding-top: 12px;">
+                    <div id="preview-avatar-container">
+                        <!-- populated dynamically -->
+                    </div>
+                    
+                    <div style="line-height: 1.2;">
+                        <div id="preview-name" style="font-weight: 700; font-size: 0.85rem; color: #ffffff;">Client Name</div>
+                        <div id="preview-role" style="font-size: 0.7rem; color: rgba(255, 255, 255, 0.7);">Client Role</div>
+                    </div>
+                    
+                    <!-- Watermark -->
+                    <div id="preview-watermark" style="margin-left: auto; font-size: 0.65rem; color: rgba(255, 255, 255, 0.35); font-weight: 700; letter-spacing: 0.05em; display: flex; align-items: center; gap: 4px; white-space: nowrap;">
+                        <span style="background: var(--primary); width: 12px; height: 12px; border-radius: 2px; display: inline-flex; align-items: center; justify-content: center; color: white; font-size: 7px; font-weight: 800; border: none;">T</span> TrustBeacon
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<!-- Include html2canvas for browser snapshot generation -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script>
+    function copyToClipboard(inputId, buttonId) {
+        var copyText = document.getElementById(inputId);
+        copyText.select();
+        copyText.setSelectionRange(0, 99999); // For mobile devices
+        navigator.clipboard.writeText(copyText.value);
+        
+        var btn = document.getElementById(buttonId);
+        var origHTML = btn.innerHTML;
+        btn.innerHTML = '<i data-lucide="check" style="width:16px; height:16px;"></i> Copié !';
+        lucide.createIcons();
+        
+        setTimeout(function() {
+            btn.innerHTML = origHTML;
+            lucide.createIcons();
+        }, 2000);
+    }
+    
+    function copyText(divId, buttonId) {
+        var text = document.getElementById(divId).innerText;
+        navigator.clipboard.writeText(text);
+        
+        var btn = document.getElementById(buttonId);
+        var origHTML = btn.innerHTML;
+        btn.innerHTML = '<i data-lucide="check" style="width:14px; height:14px;"></i> Copié !';
+        lucide.createIcons();
+        
+        setTimeout(function() {
+            btn.innerHTML = origHTML;
+            lucide.createIcons();
+        }, 2000);
+    }
+
+    // Modal Control Functions
+    function openExportModal(name, role, rating, content, avatarUrl) {
+        document.getElementById('export-modal').style.display = 'flex';
+        
+        document.getElementById('preview-name').innerText = name;
+        document.getElementById('preview-role').innerText = role || '';
+        document.getElementById('preview-content').innerText = `“${content}”`;
+        
+        // Populate Stars
+        const starsContainer = document.getElementById('preview-stars');
+        starsContainer.innerHTML = '';
+        const ratingVal = parseInt(rating) || 5;
+        for (let i = 1; i <= 5; i++) {
+            if (i <= ratingVal) {
+                starsContainer.innerHTML += '<svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" style="width:16px; height:16px;"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>';
+            } else {
+                starsContainer.innerHTML += '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:16px; height:16px; opacity:0.3;"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>';
+            }
+        }
+        
+        // Populate Avatar
+        const avatarContainer = document.getElementById('preview-avatar-container');
+        avatarContainer.innerHTML = '';
+        if (avatarUrl) {
+            const img = document.createElement('img');
+            img.src = avatarUrl;
+            img.style.width = '36px';
+            img.style.height = '36px';
+            img.style.borderRadius = '50%';
+            img.style.objectFit = 'cover';
+            img.style.border = '1px solid rgba(255,255,255,0.2)';
+            avatarContainer.appendChild(img);
+        } else {
+            const placeholder = document.createElement('div');
+            placeholder.innerText = name.slice(0, 2).toUpperCase();
+            placeholder.style.width = '36px';
+            placeholder.style.height = '36px';
+            placeholder.style.borderRadius = '50%';
+            placeholder.style.backgroundColor = 'rgba(255,255,255,0.15)';
+            placeholder.style.color = '#ffffff';
+            placeholder.style.display = 'flex';
+            placeholder.style.alignItems = 'center';
+            placeholder.style.justifyContent = 'center';
+            placeholder.style.fontWeight = 'bold';
+            placeholder.style.fontSize = '0.75rem';
+            placeholder.style.border = '1px solid rgba(255,255,255,0.2)';
+            avatarContainer.appendChild(placeholder);
+        }
+        
+        // Reset default background button styling
+        const defaultBtn = document.querySelector('.bg-option');
+        if (defaultBtn) {
+            changeBackground(defaultBtn, 'grad-indigo');
+        }
+    }
+    
+    function closeExportModal() {
+        document.getElementById('export-modal').style.display = 'none';
+    }
+    
+    function changeBackground(buttonEl, bgType) {
+        // Reset borders
+        document.querySelectorAll('.bg-option').forEach(btn => {
+            btn.style.borderColor = 'transparent';
+        });
+        
+        // Highlight active button
+        buttonEl.style.borderColor = 'var(--primary)';
+        
+        const card = document.getElementById('social-preview-card');
+        const quote = card.querySelector('div[style*="font-size: 80px"]');
+        const borderDiv = document.getElementById('preview-border-div');
+        const nameText = document.getElementById('preview-name');
+        const roleText = document.getElementById('preview-role');
+        const watermarkText = document.getElementById('preview-watermark');
+        const contentText = document.getElementById('preview-content');
+        
+        if (bgType === 'grad-indigo') {
+            card.style.background = 'linear-gradient(135deg, #1e1b4b, #312e81)';
+            card.style.color = '#ffffff';
+            contentText.style.color = 'rgba(255, 255, 255, 0.95)';
+            nameText.style.color = '#ffffff';
+            roleText.style.color = 'rgba(255, 255, 255, 0.7)';
+            quote.style.color = 'rgba(255, 255, 255, 0.12)';
+            borderDiv.style.borderTop = '1px solid rgba(255, 255, 255, 0.1)';
+            watermarkText.style.color = 'rgba(255, 255, 255, 0.35)';
+        } else if (bgType === 'grad-green') {
+            card.style.background = 'linear-gradient(135deg, #064e3b, #022c22)';
+            card.style.color = '#ffffff';
+            contentText.style.color = 'rgba(255, 255, 255, 0.95)';
+            nameText.style.color = '#ffffff';
+            roleText.style.color = 'rgba(255, 255, 255, 0.7)';
+            quote.style.color = 'rgba(255, 255, 255, 0.12)';
+            borderDiv.style.borderTop = '1px solid rgba(255, 255, 255, 0.1)';
+            watermarkText.style.color = 'rgba(255, 255, 255, 0.35)';
+        } else if (bgType === 'solid-dark') {
+            card.style.background = '#0f172a';
+            card.style.color = '#ffffff';
+            contentText.style.color = 'rgba(255, 255, 255, 0.95)';
+            nameText.style.color = '#ffffff';
+            roleText.style.color = 'rgba(255, 255, 255, 0.7)';
+            quote.style.color = 'rgba(255, 255, 255, 0.12)';
+            borderDiv.style.borderTop = '1px solid rgba(255, 255, 255, 0.1)';
+            watermarkText.style.color = 'rgba(255, 255, 255, 0.35)';
+        } else if (bgType === 'solid-light') {
+            card.style.background = '#f8fafc';
+            card.style.color = '#0f172a';
+            contentText.style.color = '#334155';
+            nameText.style.color = '#0f172a';
+            roleText.style.color = '#475569';
+            quote.style.color = 'rgba(15, 23, 42, 0.05)';
+            borderDiv.style.borderTop = '1px solid rgba(15, 23, 42, 0.1)';
+            watermarkText.style.color = '#94a3b8';
+        }
+    }
+    
+    function downloadPNG() {
+        const card = document.getElementById('social-preview-card');
+        const name = document.getElementById('preview-name').innerText;
+        
+        // Use scale: 3 in html2canvas to output a very crisp high-resolution image (~1000x1000px)
+        html2canvas(card, {
+            scale: 3,
+            useCORS: true,
+            backgroundColor: null
+        }).then(canvas => {
+            const link = document.createElement('a');
+            link.download = `testimonial-${name.toLowerCase().replace(/[^a-z0-9]/g, '-')}.png`;
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+        });
+    }
+</script>
+{% endblock %}

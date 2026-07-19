@@ -1,0 +1,143 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard - TrustBeacon{% endblock %}
+
+{% block content %}
+<div class="container" style="padding: 40px 0;">
+    
+    <!-- Top Header -->
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 40px; flex-wrap: wrap; gap: 20px;">
+        <div>
+            <h1 style="font-size: 2.25rem;">Bienvenue, {{ user.username }} 👋</h1>
+            <p style="color: var(--text-secondary);">Gérez vos espaces de collecte de témoignages clients.</p>
+        </div>
+        
+        <div>
+            {% if can_create_space %}
+                <a href="{% url 'space_create' %}" class="btn btn-primary">
+                    <i data-lucide="plus"></i> Créer un Espace
+                </a>
+            {% else %}
+                <a href="{% url 'pricing' %}" class="btn btn-secondary" style="border-color: var(--warning); color: var(--warning); gap: 10px;">
+                    <i data-lucide="lock" style="width: 18px; height: 18px;"></i> Débloquer Espaces Illimités (Pro)
+                </a>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Free Account Limit Banner -->
+    {% if not is_pro and total_spaces >= 1 %}
+        <div class="card" style="border-color: rgba(245, 158, 11, 0.4); background: rgba(245, 158, 11, 0.05); padding: 20px; margin-bottom: 30px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 15px;">
+            <div style="display: flex; align-items: center; gap: 12px;">
+                <div style="background-color: rgba(245, 158, 11, 0.1); width: 40px; height: 40px; border-radius: var(--radius-sm); display: flex; align-items: center; justify-content: center; color: var(--warning);">
+                    <i data-lucide="alert-triangle"></i>
+                </div>
+                <div>
+                    <h4 style="font-weight: 600; margin-bottom: 2px;">Limite de l'offre gratuite atteinte</h4>
+                    <p style="color: var(--text-secondary); font-size: 0.9rem;">Vous utilisez actuellement l'offre gratuite (limite de 1 Espace). Passez à l'offre Pro pour collecter des avis sur plusieurs sites.</p>
+                </div>
+            </div>
+            <a href="{% url 'pricing' %}" class="btn btn-primary btn-sm" style="background-color: var(--warning); box-shadow: none;">Devenir Pro</a>
+        </div>
+    {% endif %}
+
+    <!-- Stats Grid -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-label">Espaces de collecte</div>
+            <div class="stat-value">{{ total_spaces }}</div>
+            <span class="badge {% if is_pro %}badge-primary{% else %}badge-success{% endif %}">
+                {% if is_pro %}Pro (Illimités){% else %}Gratuit (Max: 1){% endif %}
+            </span>
+        </div>
+        
+        <div class="stat-card">
+            <div class="stat-label">Total Témoignages</div>
+            <div class="stat-value">{{ total_testimonials }}</div>
+            <span class="badge badge-success">Reçus</span>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-label">Avis Approuvés</div>
+            <div class="stat-value">{{ approved_testimonials }}</div>
+            <span class="badge badge-primary">Affichés</span>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-label">Note Moyenne</div>
+            <div class="stat-value" style="display: flex; align-items: center; gap: 8px;">
+                {{ avg_rating }} <i data-lucide="star" style="fill: var(--warning); color: var(--warning); width: 24px; height: 24px;"></i>
+            </div>
+            <span class="badge badge-warning">Sur 5 étoiles</span>
+        </div>
+    </div>
+
+    <!-- Spaces List Section -->
+    <h2 style="font-size: 1.5rem; margin-bottom: 20px; font-weight: 600; display: flex; align-items: center; gap: 8px;">
+        <i data-lucide="layout-grid" style="color: var(--primary);"></i> Vos Espaces de collecte
+    </h2>
+
+    {% if spaces %}
+        <div class="grid-3">
+            {% for space in spaces %}
+                <div class="card" style="position: relative;">
+                    <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 16px;">
+                        <!-- Logo / Placeholder -->
+                        {% if space.logo %}
+                            <img src="{{ space.logo.url }}" alt="{{ space.name }}" style="width: 48px; height: 48px; border-radius: var(--radius-sm); object-fit: cover; border: 1px solid var(--border-color);">
+                        {% else %}
+                            <div style="width: 48px; height: 48px; border-radius: var(--radius-sm); background: var(--primary-glow); color: var(--primary); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 1.2rem; border: 1px solid rgba(99, 102, 241, 0.2);">
+                                {{ space.name|slice:":1"|upper }}
+                            </div>
+                        {% endif %}
+                        
+                        <div style="display: flex; gap: 8px;">
+                            <a href="{% url 'space_detail' space.slug %}" class="btn btn-secondary btn-sm" title="Gérer">
+                                <i data-lucide="settings" style="width: 16px; height: 16px;"></i>
+                            </a>
+                            <a href="{% url 'space_delete' space.slug %}" class="btn btn-secondary btn-sm" style="color: var(--danger); border-color: rgba(239, 68, 68, 0.2);" title="Supprimer">
+                                <i data-lucide="trash-2" style="width: 16px; height: 16px;"></i>
+                            </a>
+                        </div>
+                    </div>
+
+                    <h3 style="font-size: 1.25rem; margin-bottom: 6px; font-weight: 600;">{{ space.name }}</h3>
+                    <p style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 16px;">
+                        Titre : "{{ space.title }}"
+                    </p>
+
+                    <hr style="border-color: var(--border-color); margin-bottom: 16px;">
+
+                    <!-- Quick stats for this space -->
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <span style="font-size: 0.85rem; color: var(--text-muted);">
+                            Créé le {{ space.created_at|date:"d M Y" }}
+                        </span>
+                        
+                        <div style="display: flex; gap: 12px; align-items: center;">
+                            <span class="badge badge-primary" style="gap: 4px;">
+                                <i data-lucide="message-square" style="width: 12px; height: 12px;"></i>
+                                {{ space.testimonials.count }}
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Highlight accent color -->
+                    <div style="position: absolute; bottom: 0; left: 0; right: 0; height: 4px; background-color: {{ space.accent_color }}; border-bottom-left-radius: var(--radius-lg); border-bottom-right-radius: var(--radius-lg);"></div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="card" style="text-align: center; padding: 60px 20px;">
+            <div style="background-color: var(--primary-glow); width: 64px; height: 64px; border-radius: var(--radius-full); display: flex; align-items: center; justify-content: center; margin: 0 auto 24px auto; color: var(--primary);">
+                <i data-lucide="folder-open" style="width: 32px; height: 32px;"></i>
+            </div>
+            <h3 style="font-size: 1.5rem; margin-bottom: 8px;">Aucun espace créé pour le moment</h3>
+            <p style="color: var(--text-secondary); max-width: 450px; margin: 0 auto 24px auto;">Créez votre premier espace de collecte pour commencer à recevoir des témoignages clients.</p>
+            <a href="{% url 'space_create' %}" class="btn btn-primary">
+                <i data-lucide="plus"></i> Créer mon premier Espace
+            </a>
+        </div>
+    {% endif %}
+
+</div>
+{% endblock %}

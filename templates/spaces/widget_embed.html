@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Widget TrustBeacon - {{ space.name }}</title>
+    
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap">
+    
+    <style>
+        :root {
+            /* Palette dark by default */
+            --bg-base: transparent;
+            --bg-surface: #151c2c;
+            --border-color: #232d45;
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+            --primary: {{ space.accent_color|default:"#6366f1" }};
+            --warning: #f59e0b;
+            --radius-md: 12px;
+            --radius-full: 9999px;
+            --font-sans: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
+            --transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* Support Light Theme parameter ?theme=light */
+        @media (prefers-color-scheme: light) {
+            /* System light support by default if no override */
+        }
+        
+        body.theme-light {
+            --bg-surface: #ffffff;
+            --border-color: #e2e8f0;
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --text-muted: #94a3b8;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-base);
+            color: var(--text-primary);
+            font-family: var(--font-sans);
+            padding: 10px;
+            overflow-x: hidden;
+        }
+
+        .widget-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 16px;
+            width: 100%;
+        }
+
+        .widget-card {
+            background-color: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 20px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            transition: var(--transition);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+        }
+
+        .widget-card:hover {
+            transform: translateY(-2px);
+            border-color: rgba(99, 102, 241, 0.3);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+        }
+
+        .stars {
+            display: inline-flex;
+            gap: 4px;
+            color: var(--warning);
+            margin-bottom: 12px;
+        }
+
+        .star-filled {
+            fill: currentColor;
+            width: 14px;
+            height: 14px;
+        }
+
+        .star-empty {
+            color: var(--text-muted);
+            width: 14px;
+            height: 14px;
+        }
+
+        .widget-content {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            margin-bottom: 16px;
+            font-style: italic;
+            line-height: 1.5;
+            flex-grow: 1;
+        }
+
+        .widget-user {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: auto;
+        }
+
+        .widget-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: var(--radius-full);
+            object-fit: cover;
+            background-color: var(--border-color);
+            border: 1px solid var(--border-color);
+        }
+
+        .widget-avatar-placeholder {
+            width: 36px;
+            height: 36px;
+            border-radius: var(--radius-full);
+            background-color: var(--border-color);
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            font-weight: 700;
+            border: 1px solid var(--border-color);
+        }
+
+        .widget-info {
+            line-height: 1.3;
+        }
+
+        .widget-name {
+            font-weight: 600;
+            font-size: 0.85rem;
+            color: var(--text-primary);
+        }
+
+        .widget-role {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+        }
+        
+        .powered-by {
+            text-align: right;
+            margin-top: 20px;
+            font-size: 0.7rem;
+            color: var(--text-muted);
+        }
+        
+        .powered-by a {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-weight: 600;
+        }
+        
+        .powered-by a:hover {
+            color: var(--primary);
+        }
+    </style>
+    
+    <!-- Lucide Icons for stars -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body class="theme-dark" id="widget-body">
+
+    <div class="widget-grid">
+        {% for testimonial in testimonials %}
+            <div class="widget-card">
+                <div>
+                    <!-- Rating Stars -->
+                    <div class="stars">
+                        {% for i in "12345" %}
+                            {% if forloop.counter <= testimonial.rating %}
+                                <svg class="star-filled" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+                            {% else %}
+                                <svg class="star-empty" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+                    
+                    <!-- Content -->
+                    <p class="widget-content">"{{ testimonial.content }}"</p>
+                </div>
+                
+                <!-- Client Details -->
+                <div class="widget-user">
+                    {% if testimonial.client_avatar %}
+                        <img src="{{ testimonial.client_avatar.url }}" alt="{{ testimonial.client_name }}" class="widget-avatar">
+                    {% else %}
+                        <div class="widget-avatar-placeholder">
+                            {{ testimonial.client_name|slice:":2"|upper }}
+                        </div>
+                    {% endif %}
+                    
+                    <div class="widget-info">
+                        <div class="widget-name">{{ testimonial.client_name }}</div>
+                        {% if testimonial.client_title_role %}
+                            <div class="widget-role">{{ testimonial.client_title_role }}</div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        {% empty %}
+            <div style="grid-column: 1 / -1; text-align: center; padding: 20px; color: var(--text-muted); font-size: 0.85rem;">
+                Aucun témoignage disponible.
+            </div>
+        {% endfor %}
+    </div>
+
+    <div class="powered-by">
+        Propulsé par <a href="/" target="_blank">TrustBeacon</a>
+    </div>
+
+    <script>
+        // Check URL parameters for theme override
+        const urlParams = new URLSearchParams(window.location.search);
+        const theme = urlParams.get('theme');
+        if (theme === 'light') {
+            document.getElementById('widget-body').className = 'theme-light';
+        }
+    </script>
+</body>
+</html>
